@@ -4,4 +4,4 @@ version = "2024"
 edition = "0.1.0"
 
 [dependencies]
-object = { version = "0.14" features = ["write"] }
+object = { version = "0.14", features = ["write"] }

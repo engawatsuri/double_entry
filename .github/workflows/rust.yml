@@ -23,5 +23,11 @@ jobs:
           sum:0 =add= x:0 y:0;
           EOF
 
-      - name: build
+      - name: Build
         run: cargo run main.2en
+      
+      - name: Run
+        run: |
+          ld -o a.out a.o
+          ./a.out
+          echo '$?'=$?

@@ -1,4 +1,8 @@
-use object::write::{Object, Symbol, SymbolSection};
+use object::write::{
+    Object,
+    Symbol,
+    SymbolSection
+};
 use object::{
     Architecture,
     BinaryFormat,
@@ -113,5 +117,37 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     let bookkeeping = dbg!(Bookkeeping::from_token(&token));
+
+    let mut obj = Object::new(
+        BinaryFormat::Elf,
+        Architecture::X86_64,
+        Endianness::Little,
+    );
+
+    // Text code:
+    // exit(42)
+    let code: Vec<u8> = vec![
+        0xb8, 0x3c, 0x00, 0x00, 0x00, // mov eax, 60
+        0xbf, 0x2a, 0x00, 0x00, 0x00, // mov edi, 42
+        0x0f, 0x05,                   // syscall
+    ];
+    obj.append_section_data(obj.add_section(
+        Vec::new(),
+        b".text".to_vec(),
+        SectionKind::Text,
+    ), &code, 1);
+    obj.add_symbol(Symbol {
+        name: b"_start".to_vec(),
+        value: 0,
+        size: code.len() as u64,
+        kind: SymbolKind::Text,
+        scope: SymbolScope::Linkage,
+        weak: false,
+        section: SymbolSection::Section(text),
+        flags: SymbolFlags::None,
+    });
+
+    fs::write("a.o", obj.write()?)?;
+
     Ok(())
 }
